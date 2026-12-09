@@ -45,6 +45,12 @@ for v in SECRETS_postgres_password SECRETS_rabbitmq_password SECRETS_redis_passw
   [ -n "${!v:-}" ] || notice "$v is empty: it should point at the bundled service (the template wires it with \${{Service.VARIABLE}} references)."
 done
 
+# Without SMTP Zulip drops every email, sign-up confirmations included; log them instead.
+if [ -z "${SETTING_EMAIL_HOST:-}" ] && [ -z "${SETTING_EMAIL_BACKEND:-}" ]; then
+  export SETTING_EMAIL_BACKEND=zproject.railway_email.LogEmailBackend
+  echo "zulip (railway): no SETTING_EMAIL_HOST, so emails go to this log instead of being sent"
+fi
+
 # The backing services start in parallel with this one; give them a few minutes.
 wait_tcp() { # name host port seconds
   local i
