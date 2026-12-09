@@ -17,9 +17,9 @@ notice() {
   PORT="$LISTEN_PORT" exec python3 "$SHARE/railway-notice.py" "$1"
 }
 
-# Memory: under this Zulip's Django, Tornado and queue workers are OOM-killed while starting
-# (measured on Railway, see README). Railway puts the plan's limit in memory.max.
-MIN_MB="${ZULIP_MIN_MEMORY_MB:-900}"
+# Memory: at 1 GB Tornado, the event queue workers and the email server are OOM-killed in a loop;
+# 1.5 GB runs (1.33 GB anonymous at idle, 2026-12-09). Railway puts the limit in memory.max.
+MIN_MB="${ZULIP_MIN_MEMORY_MB:-1400}"
 if [ -r /sys/fs/cgroup/memory.max ]; then
   max=$(cat /sys/fs/cgroup/memory.max)
   if [ "$max" != max ] && [ "$max" -lt $((MIN_MB * 1024 * 1024)) ]; then

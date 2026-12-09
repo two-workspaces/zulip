@@ -37,13 +37,13 @@
 
 **Email (optional).** Set `SETTING_EMAIL_HOST`, `SETTING_EMAIL_HOST_USER`, `SECRETS_email_password` and, if needed, `SETTING_EMAIL_PORT` on the Zulip service and redeploy. Until then Zulip sends no email at all (no password resets, no email notifications). Railway opens outbound SMTP on the Pro plan only; any SMTP relay works.
 
-**Mobile push notifications.** The Zulip mobile apps connect to your server as is. Push notifications to phones go through Zulip's free push service for small teams: register the server once with `./manage.py register_server` (see Zulip's mobile push notification docs), then set `SETTING_ZULIP_SERVICE_PUSH_NOTIFICATIONS=True`.
+**Mobile push notifications.** The Zulip mobile apps connect to your server as is. Notifications to phones go through Zulip's push service (free for small teams): set `SETTING_ZULIP_SERVICE_PUSH_NOTIFICATIONS=True` on the Zulip service, redeploy, then register the server once from a shell on the service (`railway ssh`): `su zulip -c '/home/zulip/deployments/current/manage.py register_server'`, as Zulip's mobile push notification docs describe.
 
 **Custom domain.** Add it to the Zulip service, set `SETTING_EXTERNAL_HOST` to the bare domain (no https://), and redeploy.
 
 **Any Zulip setting.** Every `SETTING_NAME` variable on the Zulip service becomes `NAME` in Zulip's settings.py, and `CONFIG_section__key` sets zulip.conf, the way Zulip's Docker image documents them.
 
-**Memory.** MEMORY_PLACEHOLDER
+**Memory.** Measured on Railway: the Zulip service uses about 1.35 GB at rest (two Django workers, Tornado, the queue workers as threads in one process, nginx and helpers), Postgres about 0.13 GB, RabbitMQ about 0.1 GB, Redis and Memcached under 0.03 GB each, so the whole stack sits near 1.6 GB. The Zulip service needs at least 1.5 GB and is happier with 2 GB as the team grows, so it doesn't fit Railway's Free or Trial plan limits (0.5 GB and 1 GB per service); below 1.4 GB it shows a page saying so instead of being killed mid-request. Each extra `CONFIG_application_server__uwsgi_processes` worker adds about 0.27 GB.
 
 **Upgrades.** The template pins a Zulip release. Each new release is tested and pushed to the template's repository, and Railway offers it to your deploys as an update; Zulip runs its database migrations on the next boot before it opens the port.
 
