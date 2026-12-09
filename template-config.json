@@ -128,6 +128,11 @@
           "description": "false runs Zulip's ~20 queue workers as threads in one process (saves about 1 GB). true for large installs with 4 GB+.",
           "isOptional": false
         },
+        "ZULIP_EMAIL_GATEWAY": {
+          "defaultValue": "false",
+          "description": "true starts Zulip's incoming email server (port 25) for posting by email; it needs a TCP proxy and ~0.25 GB.",
+          "isOptional": true
+        },
         "AUTO_BACKUP_ENABLED": {
           "defaultValue": "false",
           "description": "true writes a nightly pg_dump to the volume (it is never pruned, so watch the volume size).",

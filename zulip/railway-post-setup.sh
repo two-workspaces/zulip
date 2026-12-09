@@ -1,10 +1,18 @@
 #!/bin/bash
 # Railway: installed into /data/post-setup.d/ by railway-entrypoint.sh on every boot. Upstream's
-# entrypoint runs it as root after the database migrations and before Zulip starts serving.
-# On the first boot it creates the organization (on the root domain) and its owner from
-# ZULIP_ORG_NAME, ZULIP_ADMIN_EMAIL and ZULIP_ADMIN_PASSWORD. Later boots leave both alone.
+# entrypoint runs it as root after puppet and the database migrations, before supervisord.
+# 1. Leaves Zulip's incoming-email server (an SMTP listener on port 25 for the email gateway,
+#    ~0.24 GB) stopped unless ZULIP_EMAIL_GATEWAY=true: Railway gives it no public port 25.
+# 2. On the first boot, creates the organization (on the root domain) and its owner from
+#    ZULIP_ORG_NAME, ZULIP_ADMIN_EMAIL and ZULIP_ADMIN_PASSWORD. Later boots leave both alone.
 set -u
 touch /run/railway-zulip-ready
+
+conf=/etc/supervisor/conf.d/zulip/email-mirror.conf
+case "${ZULIP_EMAIL_GATEWAY:-false}" in
+  true|True|1|yes) echo "railway: incoming email server on (ZULIP_EMAIL_GATEWAY)" ;;
+  *) [ -f "$conf" ] && sed -i 's/^autostart=true/autostart=false/' "$conf" ;;
+esac
 DATA="${DATA_DIR:-/data}"
 MARK="$DATA/.railway-organization-created"
 [ -e "$MARK" ] && exit 0

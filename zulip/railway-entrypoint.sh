@@ -71,9 +71,10 @@ for ((i = 0; i < 120; i += 3)); do
   sleep 3
 done
 
-# First owner: upstream runs $DATA/post-setup.d/* after the migrations, before supervisord.
+# First owner (and the email server switch): upstream runs $DATA/post-setup.d/* after the
+# migrations, before supervisord.
 mkdir -p "$DATA/post-setup.d"
-install -m 755 "$SHARE/railway-first-owner.sh" "$DATA/post-setup.d/10-railway-first-owner"
+install -m 755 "$SHARE/railway-post-setup.sh" "$DATA/post-setup.d/10-railway"
 rm -f /run/railway-zulip-ready
 
 # Upstream warns about any unknown variable; PORT is ours (already passed to nginx above).
