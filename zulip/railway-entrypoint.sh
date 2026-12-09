@@ -69,6 +69,8 @@ mkdir -p "$DATA/post-setup.d"
 install -m 755 "$SHARE/railway-first-owner.sh" "$DATA/post-setup.d/10-railway-first-owner"
 rm -f /run/railway-zulip-ready
 
+# Upstream warns about any unknown variable; PORT is ours (already passed to nginx above).
+unset PORT
 child=
 trap '[ -n "$child" ] && kill -TERM "$child" 2>/dev/null; wait "$child"; exit 0' TERM INT
 /sbin/entrypoint.sh "${@:-app:run}" &
