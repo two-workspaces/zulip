@@ -10,10 +10,11 @@
 set -u
 SHARE=/usr/local/share/railway
 DATA="${DATA_DIR:-/data}"
+LISTEN_PORT="${PORT:-80}"
 
 notice() {
   echo "zulip (railway): $1" >&2
-  exec python3 "$SHARE/railway-notice.py" "$1"
+  PORT="$LISTEN_PORT" exec python3 "$SHARE/railway-notice.py" "$1"
 }
 
 # Memory: under this Zulip's Django, Tornado and queue workers are OOM-killed while starting
@@ -27,7 +28,7 @@ if [ -r /sys/fs/cgroup/memory.max ]; then
 fi
 
 # Railway sets PORT; Zulip's nginx listens on it (http only: Railway's edge terminates TLS).
-export CONFIG_application_server__nginx_listen_port="${PORT:-80}"
+export CONFIG_application_server__nginx_listen_port="$LISTEN_PORT"
 
 host="${SETTING_EXTERNAL_HOST:-}"
 case "$host" in
