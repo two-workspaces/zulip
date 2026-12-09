@@ -1,0 +1,361 @@
+{
+  "services": {
+    "269cf655-6484-4d34-a6d5-b949741edb6f": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/zulip/main/icon.svg",
+      "name": "Zulip",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/data"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/zulip",
+        "rootDirectory": "/zulip"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "80",
+          "description": "Port Zulip's nginx listens on; leave it at 80.",
+          "isOptional": false
+        },
+        "SETTING_EXTERNAL_HOST": {
+          "defaultValue": "${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public host name without https://. On a custom domain, set it to that domain and redeploy.",
+          "isOptional": false
+        },
+        "ZULIP_ORG_NAME": {
+          "defaultValue": "Zulip",
+          "description": "Name of the organization created on the first boot; rename it later in Organization settings.",
+          "isOptional": false
+        },
+        "ZULIP_ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Login email of the organization owner, created on the first boot only.",
+          "isOptional": false
+        },
+        "ZULIP_ADMIN_NAME": {
+          "defaultValue": "Owner",
+          "description": "Display name of the owner.",
+          "isOptional": true
+        },
+        "ZULIP_ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password of the owner (12+ characters), set on the first boot only: change it in Personal settings afterwards.",
+          "isOptional": false
+        },
+        "SETTING_ZULIP_ADMINISTRATOR": {
+          "defaultValue": "${{ZULIP_ADMIN_EMAIL}}",
+          "description": "Server administrator address Zulip shows in error pages and emails.",
+          "isOptional": false
+        },
+        "SECRETS_secret_key": {
+          "defaultValue": "${{secret(50, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Django secret key, generated. Changing it signs everyone out.",
+          "isOptional": false
+        },
+        "SECRETS_postgres_password": {
+          "defaultValue": "${{Postgres.POSTGRES_PASSWORD}}",
+          "description": "Wired to the bundled Postgres; leave as is.",
+          "isOptional": false
+        },
+        "SECRETS_rabbitmq_password": {
+          "defaultValue": "${{RabbitMQ.RABBITMQ_DEFAULT_PASS}}",
+          "description": "Wired to the bundled RabbitMQ; leave as is.",
+          "isOptional": false
+        },
+        "SECRETS_redis_password": {
+          "defaultValue": "${{Redis.REDIS_PASSWORD}}",
+          "description": "Wired to the bundled Redis; leave as is.",
+          "isOptional": false
+        },
+        "SECRETS_memcached_password": {
+          "defaultValue": "${{Memcached.MEMCACHED_PASSWORD}}",
+          "description": "Wired to the bundled Memcached; leave as is.",
+          "isOptional": false
+        },
+        "SETTING_REMOTE_POSTGRES_HOST": {
+          "defaultValue": "${{Postgres.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Postgres host; leave as is.",
+          "isOptional": false
+        },
+        "SETTING_REMOTE_POSTGRES_SSLMODE": {
+          "defaultValue": "prefer",
+          "description": "Postgres TLS mode on the private network; leave as is.",
+          "isOptional": false
+        },
+        "CONFIG_postgresql__database_user": {
+          "defaultValue": "${{Postgres.POSTGRES_USER}}",
+          "description": "Postgres user; leave as is.",
+          "isOptional": false
+        },
+        "CONFIG_postgresql__database_name": {
+          "defaultValue": "${{Postgres.POSTGRES_DB}}",
+          "description": "Postgres database; leave as is.",
+          "isOptional": false
+        },
+        "SETTING_RABBITMQ_HOST": {
+          "defaultValue": "${{RabbitMQ.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "RabbitMQ host; leave as is.",
+          "isOptional": false
+        },
+        "SETTING_REDIS_HOST": {
+          "defaultValue": "${{Redis.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Redis host; leave as is.",
+          "isOptional": false
+        },
+        "SETTING_MEMCACHED_LOCATION": {
+          "defaultValue": "${{Memcached.RAILWAY_PRIVATE_DOMAIN}}:11211",
+          "description": "Memcached host:port; leave as is.",
+          "isOptional": false
+        },
+        "LOADBALANCER_IPS": {
+          "defaultValue": "100.64.0.0/10",
+          "description": "Railway's edge, trusted for the client address and https; leave as is.",
+          "isOptional": false
+        },
+        "CONFIG_application_server__uwsgi_processes": {
+          "defaultValue": "2",
+          "description": "Django worker processes (about 120 MB each). Raise for a big team.",
+          "isOptional": false
+        },
+        "CONFIG_application_server__queue_workers_multiprocess": {
+          "defaultValue": "false",
+          "description": "false runs Zulip's ~20 queue workers as threads in one process (saves about 1 GB). true for large installs with 4 GB+.",
+          "isOptional": false
+        },
+        "AUTO_BACKUP_ENABLED": {
+          "defaultValue": "false",
+          "description": "true writes a nightly pg_dump to the volume (it is never pruned, so watch the volume size).",
+          "isOptional": false
+        },
+        "SETTING_EMAIL_HOST": {
+          "defaultValue": "",
+          "description": "SMTP host for invitations, password resets and notifications. Railway opens outbound SMTP on the Pro plan only.",
+          "isOptional": true
+        },
+        "SETTING_EMAIL_HOST_USER": {
+          "defaultValue": "",
+          "description": "SMTP user.",
+          "isOptional": true
+        },
+        "SECRETS_email_password": {
+          "defaultValue": "",
+          "description": "SMTP password.",
+          "isOptional": true
+        },
+        "SETTING_EMAIL_PORT": {
+          "defaultValue": "587",
+          "description": "SMTP port.",
+          "isOptional": true
+        },
+        "SETTING_EMAIL_USE_TLS": {
+          "defaultValue": "True",
+          "description": "STARTTLS on the SMTP connection.",
+          "isOptional": true
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "900",
+          "description": "The first boot configures Zulip and migrates the database before the port opens; leave as is.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:80": {
+            "port": 80
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "b97f4150-1260-4465-b038-a174ba1d6cae": {
+          "mountPath": "/data"
+        }
+      }
+    },
+    "236de559-73ce-49b3-bea0-03ec8a4a6b92": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/var/lib/postgresql/data"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/zulip",
+        "rootDirectory": "/postgres"
+      },
+      "variables": {
+        "POSTGRES_USER": {
+          "defaultValue": "zulip",
+          "description": "Database user Zulip connects as.",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "zulip",
+          "description": "Database Zulip uses.",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\")}}",
+          "description": "Password to connect to the database, generated.",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Where the database lives on the volume.",
+          "isOptional": false
+        },
+        "PGHOST": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Private host, for Railway's Data panel.",
+          "isOptional": false
+        },
+        "PGPORT": {
+          "defaultValue": "5432",
+          "description": "Port, for Railway's Data panel.",
+          "isOptional": false
+        },
+        "PGUSER": {
+          "defaultValue": "${{POSTGRES_USER}}",
+          "description": "User, for Railway's Data panel.",
+          "isOptional": false
+        },
+        "PGPASSWORD": {
+          "defaultValue": "${{POSTGRES_PASSWORD}}",
+          "description": "Password, for Railway's Data panel.",
+          "isOptional": false
+        },
+        "PGDATABASE": {
+          "defaultValue": "${{POSTGRES_DB}}",
+          "description": "Database, for Railway's Data panel.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{POSTGRES_DB}}",
+          "description": "Connection URL on the private network.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Lets Postgres shut down cleanly.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "49408182-81d1-421a-a9f8-d76e9724c9dd": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      }
+    },
+    "e5efc6ef-9cfd-478d-8d1d-ef5ea0e0767c": {
+      "icon": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/rabbitmq.svg",
+      "name": "RabbitMQ",
+      "build": {},
+      "deploy": {
+        "startCommand": "/bin/sh -c 'printf \"default_user = %s\\ndefault_pass = %s\\n\" \"$RABBITMQ_DEFAULT_USER\" \"$RABBITMQ_DEFAULT_PASS\" > /etc/rabbitmq/conf.d/90-railway.conf && exec docker-entrypoint.sh rabbitmq-server'",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "rabbitmq:4.2.9-alpine"
+      },
+      "variables": {
+        "RABBITMQ_DEFAULT_USER": {
+          "defaultValue": "zulip",
+          "description": "User Zulip connects as; leave as is.",
+          "isOptional": false
+        },
+        "RABBITMQ_DEFAULT_PASS": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password, generated.",
+          "isOptional": false
+        },
+        "RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS": {
+          "defaultValue": "+S 2:2 +sbwt none +sbwtdcpu none +sbwtdio none",
+          "description": "Two Erlang schedulers without busy-waiting, so an idle queue doesn't burn CPU; leave as is.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      }
+    },
+    "f909bbfe-a953-4416-813f-7b603a94fb3b": {
+      "icon": "https://devicons.railway.com/i/redis.svg",
+      "name": "Redis",
+      "build": {},
+      "deploy": {
+        "startCommand": "/bin/sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save \"\" --appendonly no'",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "redis:8.12.2-alpine"
+      },
+      "variables": {
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password, generated.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      }
+    },
+    "20066f0d-3408-4aa0-a255-31d09a405049": {
+      "icon": "https://devicons.railway.com/i/memcached.svg",
+      "name": "Memcached",
+      "build": {},
+      "deploy": {
+        "startCommand": "/bin/sh -c 'echo \"mech_list: plain\" > \"$SASL_CONF_PATH\" && printf \"zulip@localhost:%s\\nzulip@%s:%s\\n\" \"$MEMCACHED_PASSWORD\" \"$(hostname)\" \"$MEMCACHED_PASSWORD\" > \"$MEMCACHED_SASL_PWDB\" && exec memcached -S -m 64'",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "memcached:1.6.46-alpine"
+      },
+      "variables": {
+        "MEMCACHED_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "SASL password, generated.",
+          "isOptional": false
+        },
+        "SASL_CONF_PATH": {
+          "defaultValue": "/tmp/memcached.conf",
+          "description": "SASL config written at start; leave as is.",
+          "isOptional": false
+        },
+        "MEMCACHED_SASL_PWDB": {
+          "defaultValue": "/tmp/memcached-sasl-db",
+          "description": "SASL password file written at start; leave as is.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      }
+    }
+  }
+}

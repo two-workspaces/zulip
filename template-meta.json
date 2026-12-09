@@ -1,0 +1,7 @@
+{
+  "name": "Zulip",
+  "short_name": "Zulip Server",
+  "description": "Open-source team chat with topics, a Slack alternative, owner made on boot",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/zulip/main/icon.svg"
+}

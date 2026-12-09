@@ -1,0 +1,58 @@
+# Deploy and Host Zulip on Railway
+
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/zulip-server?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=zulip)
+
+[Zulip](https://github.com/zulip/zulip) is an open-source team chat that organizes every conversation into channels and topics, so a team can follow many discussions at once and catch up on what it missed without scrolling one long stream: a Slack alternative with search, threads that stay readable, video-call links, bots and integrations, and apps for desktop and mobile. This template runs the official Zulip server image, pinned to a release, with Postgres, RabbitMQ, Redis and Memcached, and creates your organization and its owner on the first boot.
+
+## About Hosting Zulip
+
+- **Yours from the first second.** The organization and its owner are created from `ZULIP_ADMIN_EMAIL` and the generated `ZULIP_ADMIN_PASSWORD` before the public port opens. Nobody else can create an organization (Zulip's realm creation stays closed) and new members need an invitation from you.
+- **The stack upstream runs.** Zulip (Django, Tornado for real-time events, nginx and the queue workers, in the official image), Postgres with Zulip's search dictionaries, RabbitMQ for the queues, Redis for rate limits and Memcached for the cache. Uploads and Zulip's own generated keys sit on a volume; messages, users and settings are in Postgres; everything survives redeploys and upgrades.
+- **Secrets generated.** The Django secret key and the Postgres, RabbitMQ, Redis and Memcached passwords are generated at deploy.
+- **A clear page instead of a crash loop.** If a variable is malformed, a backing service is unreachable, or the Zulip service has too little memory, it shows a page that says what to fix.
+
+## Common Use Cases
+
+- A self-hosted Slack or Microsoft Teams replacement for a company, club or open-source project
+- Teams spread across time zones that need to catch up on many conversations asynchronously
+- Communities that want public channels readable without an account and full control of their data
+- Engineering teams wiring alerts from GitHub, GitLab, Sentry or CI into topics with Zulip's integrations
+
+## Dependencies for Zulip Hosting
+
+- Postgres, RabbitMQ, Redis and Memcached (all included)
+
+### Deployment Dependencies
+
+- [Zulip on GitHub](https://github.com/zulip/zulip)
+- [Zulip's Docker image](https://github.com/zulip/docker-zulip)
+- [Zulip documentation](https://zulip.readthedocs.io/en/latest/)
+- [Template source on GitHub](https://github.com/two-workspaces/zulip)
+
+### Implementation Details
+
+**Sign in.** Wait for the first deploy (the first boot configures Zulip and builds the database, a few minutes), open the Zulip service's domain, and log in with `ZULIP_ADMIN_EMAIL` and `ZULIP_ADMIN_PASSWORD` from its **Variables** tab. Change the password in **Personal settings**: editing the variable later has no effect. Rename the organization and upload its logo in **Organization settings**.
+
+**Invite your team.** Without email, use **Invite users > Invitation link**: Zulip makes a link you share yourself, and whoever opens it joins your organization. Invitations by email need SMTP (below). Who may join, and whether an invitation is required, is in **Organization settings > Organization permissions**.
+
+**Email (optional).** Set `SETTING_EMAIL_HOST`, `SETTING_EMAIL_HOST_USER`, `SECRETS_email_password` and, if needed, `SETTING_EMAIL_PORT` on the Zulip service and redeploy. Until then Zulip sends no email at all (no password resets, no email notifications). Railway opens outbound SMTP on the Pro plan only; any SMTP relay works.
+
+**Mobile push notifications.** The Zulip mobile apps connect to your server as is. Push notifications to phones go through Zulip's free push service for small teams: register the server once with `./manage.py register_server` (see Zulip's mobile push notification docs), then set `SETTING_ZULIP_SERVICE_PUSH_NOTIFICATIONS=True`.
+
+**Custom domain.** Add it to the Zulip service, set `SETTING_EXTERNAL_HOST` to the bare domain (no https://), and redeploy.
+
+**Any Zulip setting.** Every `SETTING_NAME` variable on the Zulip service becomes `NAME` in Zulip's settings.py, and `CONFIG_section__key` sets zulip.conf, the way Zulip's Docker image documents them.
+
+**Memory.** MEMORY_PLACEHOLDER
+
+**Upgrades.** The template pins a Zulip release. Each new release is tested and pushed to the template's repository, and Railway offers it to your deploys as an update; Zulip runs its database migrations on the next boot before it opens the port.
+
+## Why Deploy Zulip on Railway?
+
+Railway is a singular platform to deploy your infrastructure stack. Railway will host your infrastructure so you don't have to deal with configuration, while allowing you to vertically and horizontally scale it.
+
+By deploying Zulip on Railway, you are one step closer to supporting a complete full-stack application with minimal burden. Host your servers, databases, AI agents, and more on Railway.
+
+---
+
+Zulip is a trademark of Kandra Labs, Inc.; this is an independent community template, not an official Zulip product. Zulip is licensed under Apache-2.0; the template's own files are MIT.
