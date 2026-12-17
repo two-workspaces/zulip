@@ -1,5 +1,5 @@
 # Thin Railway wrapper around the official Zulip server image (docker-zulip).
-FROM ghcr.io/zulip/zulip-server:13.4-0
+FROM ghcr.io/zulip/zulip-server:13.5-0
 
 COPY --chmod=755 railway-entrypoint.sh railway-post-setup.sh /usr/local/share/railway/
 COPY railway-notice.py railway_email.py /usr/local/share/railway/

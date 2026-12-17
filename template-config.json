@@ -338,7 +338,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "memcached:1.6.46-alpine"
+        "image": "memcached:1.6.47-alpine"
       },
       "variables": {
         "MEMCACHED_PASSWORD": {
